@@ -3,10 +3,10 @@
 // HW 1: Sudoku #1 (Board Setup), Core topics: 2D Arrays, reading from a file,
 //       creating a class (fields, constructors, toString) +
 // HW 2: Sudoku #2, Core topics: sets, maps, efficiency, boolean zen
+// HW 3: Sudoku #3, Core topics: Recursive backtracking
 
-// This program will: adds two new methods to our board class that will allow us to:
-// 1) verify a board follows the rules of Sudoku and 
-// 2) check if the board is solved.
+// This program will: add a new method to our board class called "solve()" which will 
+// allow us to use recursive backtracking to solve a Sudoku puzzle.
 
 import java.io.*;
 import java.util.*;
@@ -39,7 +39,10 @@ public class SudokuBoard {
       
       input.close();
    }
-   // new
+   
+   // pre: none
+   // post: returns true if every board value is between 0 and 9 inclusive
+   // otherwise, returns false. The board remains unchanged.
    public boolean checkData() {
       for (int r = 0; r < 9; r++) {
          for (int c = 0; c < 9; c++) {
@@ -53,7 +56,9 @@ public class SudokuBoard {
       return true; 
    }
    
-   //new
+   // pre: none
+   // post: returns true if no row contains duplicate nonzero values
+   // otherwise, returns false. The board remains unchanged
    public boolean checkRows() {
       for (int r = 0; r < 9; r++) {
          Set<Integer> number = new HashSet<>();
@@ -69,7 +74,9 @@ public class SudokuBoard {
       return true;
    }
    
-   // new
+   // pre: none
+   // post: returns true if no column contains duplicate nonzero values
+   // otherwise, returns false. The board remains unchanged.
    public boolean checkColumns() {
       for (int c = 0; c < 9; c++) {
          Set<Integer> number = new HashSet<>();
@@ -85,7 +92,10 @@ public class SudokuBoard {
       return true;
    }
    
-   // new
+   // pre: the 9x9 board array has been initialized and spot is between 1 and 9
+   // post: returns a new 3x3 array containing the values of the specified
+   // sub-grid, numbered left to right and top to bottom.
+   // The original board remains unchanged.
    private int[][] miniSquare(int spot) {
       int[][] mini = new int[3][3];
       for(int r = 0; r < 3; r++) {
@@ -96,7 +106,9 @@ public class SudokuBoard {
       return mini;
    }
    
-   // new
+   // pre: none
+   // post: returns true if no 3x3 sub-grid contains duplicate nonzero values
+   // otherwise, returns false. The board remains unchanged.
    public boolean checkSquares() {
       for (int spot = 1; spot <= 9; spot++) {
          int[][] mini = miniSquare(spot);
@@ -115,12 +127,17 @@ public class SudokuBoard {
       return true;
    }
 
-   // new
+   // pre: none
+   // post: returns true if every value is between 0 and 9 inclusive and no
+   // row, column, or 3x3 sub-grid contains duplicate nonzero values
+   // otherwise, returns false. The board remains unchanged.
    public boolean isValid() {
       return checkData() && checkRows() && checkColumns() && checkSquares(); 
    }
    
-   // new
+   // pre: none
+   // post: returns true if the board is valid and every cell is filled
+   // with a number from 1 to 9; otherwise, returns false. The board remains unchanged.
    public boolean isSolved() {
       if (!isValid()) {
          return false;
@@ -143,6 +160,35 @@ public class SudokuBoard {
          }
       }
       return true;
+   }
+   
+   // pre: the 9x9 board array has been initialized
+   // post: returns true and complete the board if a solution exists
+   // otherwise, returns false and leaves the original board unchanged.
+   public boolean solve() {
+      if (!isValid()) {
+         return false;
+      }
+      if (isSolved()) {
+         return true;
+      }
+      
+      for (int r = 0; r < board.length; r++) {
+         for (int c = 0; c < board[r].length; c++) {
+            if (board[r][c] == 0) {
+               for (int num = 1; num <= 9; num++) {
+                  board[r][c] = num;
+                  if (solve()) {
+                     return true;
+                  }
+                  board[r][c] = 0;
+               }
+               return false;
+            }
+         }
+      }
+      
+      return false;
    }
    
    // pre: the 9x9 board array has been initialized.
